@@ -199,6 +199,27 @@ BarWidget {
     }
   }
 
+  // Редактирование списка. Сначала создаём локальную копию, если её нет:
+  // иначе редактор открыл бы пустой файл вместо текущего списка. После
+  // закрытия панели список перечитывается при следующем открытии.
+  Process {
+    id: prepareEdit
+    command: ["sh", "-c",
+      "mkdir -p \"$HOME/.config/omarchy-links\" && " +
+      "if [ ! -s \"$1\" ]; then cp \"$2\" \"$1\" && chmod 600 \"$1\"; fi",
+      "links-edit", root.userFile, root.shippedFile]
+    onExited: function (code) {
+      if (code === 0)
+        editFile.running = true
+    }
+  }
+
+  Process {
+    id: editFile
+    command: ["omarchy-launch-terminal", "nvim", root.userFile]
+    onExited: function () { root.reload() }
+  }
+
   // Chrome opens each tab in turn; a short gap keeps it from dropping them.
   Timer {
     id: opener
@@ -239,7 +260,7 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(Style.space(320))
+    contentWidth: popup.fittedContentWidth(Style.space(460))
     contentHeight: popup.fittedContentHeight(column.implicitHeight)
 
     Column {
@@ -265,31 +286,57 @@ BarWidget {
         font.pixelSize: Style.font.body
       }
 
-      Repeater {
-        model: root.links
-        Button {
-          required property var modelData
-          width: column.width
-          text: modelData.name
-          tooltipText: modelData.url
-          foreground: Commons.Color.popups.text
-          fontFamily: Style.font.family
-          onClicked: {
-            root.open(modelData.url)
-            root.close()
+      Grid {
+        id: grid
+        width: column.width
+        columns: 2
+        spacing: Style.space(6)
+
+        Repeater {
+          model: root.links
+          Button {
+            required property var modelData
+            width: (grid.width - grid.spacing) / 2
+            text: modelData.name
+            tooltipText: modelData.url
+            foreground: Commons.Color.popups.text
+            fontFamily: Style.font.family
+            onClicked: {
+              root.open(modelData.url)
+              root.close()
+            }
           }
         }
       }
 
-      Button {
+      Row {
         width: column.width
-        visible: root.links.length > 1
-        text: strings.t("openAll")
-        foreground: Commons.Color.popups.text
-        fontFamily: Style.font.family
-        onClicked: {
-          root.openAll()
-          root.close()
+        spacing: Style.space(6)
+
+        Button {
+          id: openAllButton
+          width: editButton.visible ? (parent.width - parent.spacing) / 2 : parent.width
+          visible: root.links.length > 1
+          text: strings.t("openAll")
+          foreground: Commons.Color.popups.text
+          fontFamily: Style.font.family
+          onClicked: {
+            root.openAll()
+            root.close()
+          }
+        }
+
+        Button {
+          id: editButton
+          width: openAllButton.visible ? (parent.width - parent.spacing) / 2 : parent.width
+          text: strings.t("edit")
+          tooltipText: strings.t("editHint").arg(root.userFile)
+          foreground: Commons.Color.popups.text
+          fontFamily: Style.font.family
+          onClicked: {
+            root.close()
+            prepareEdit.running = true
+          }
         }
       }
 

@@ -16,6 +16,12 @@ tabs. Each row opens its URL with `omarchy launch browser`, so the browser is
 the one Omarchy has as default rather than a hard-coded one. Tabs open 350 ms
 apart so Chrome keeps them all.
 
+The list is laid out in two columns, and **Открыть все / Open all** sits next
+to **Редактировать список / Edit the list**: the second button opens
+`~/.config/omarchy-links/links.tsv` in `$EDITOR` in a terminal window, creating
+the file from the shipped copy on first use. Add a line, close the editor, reopen
+the panel — the new site is there.
+
 From the terminal or a keybind:
 
 ```bash

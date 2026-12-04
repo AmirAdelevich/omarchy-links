@@ -11,5 +11,7 @@
   "server.rebootConfirm": "Reboot for real?",
   "server.rebooting": "Rebooting…",
   "server.rebootSent": "Reboot sent. The server is back in a minute.",
-  "server.failed": "The server did not answer: check the key and the network."
+  "server.failed": "The server did not answer: check the key and the network.",
+  "edit": "Edit the list",
+  "editHint": "Opens %1 in the editor"
 }
