@@ -1,0 +1,8 @@
+# name<TAB>url — a line starting with # is a comment.
+# Copy this file to ~/.config/omarchy-links/links.tsv to keep your own list;
+# the widget reads the copy first and falls back to this one.
+Маркетплейс плагинов Omarchy	https://plugins.omarchy.org/
+hyprmoncfg: профили мониторов	https://plugins.omarchy.org/plugin.html?id=crmne.hyprmoncfg
+Plugin Manager	https://plugins.omarchy.org/plugin.html?id=io.github.juancasanueva.plugin-manager
+Proxy Roovy	https://proxy.roovy.ru/
+Omarchy	https://omarchy.org/

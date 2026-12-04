@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.amiradelevich.links",
+  "name": "Sites",
+  "version": "1.0.0",
+  "author": "AmirAdelevich",
+  "description": "A list of sites that open in the default browser from the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Sites",
+    "description": "A list of sites that open in the default browser",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  },
+  "license": "MIT"
+}
