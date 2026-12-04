@@ -1,8 +1,15 @@
 # name<TAB>url — a line starting with # is a comment.
 # Copy this file to ~/.config/omarchy-links/links.tsv to keep your own list;
 # the widget reads the copy first and falls back to this one.
+# Адреса с ключами (админ-панели) здесь не держим: репозиторий публичный,
+# такие ссылки живут только в ~/.config/omarchy-links/links.tsv.
 Маркетплейс плагинов Omarchy	https://plugins.omarchy.org/
 hyprmoncfg: профили мониторов	https://plugins.omarchy.org/plugin.html?id=crmne.hyprmoncfg
 Plugin Manager	https://plugins.omarchy.org/plugin.html?id=io.github.juancasanueva.plugin-manager
-Proxy Roovy	https://proxy.roovy.ru/
 Omarchy	https://omarchy.org/
+Сервисы roovy	https://proxy.roovy.ru/
+ntfy: уведомления	https://ntfy.roovy.ru/
+ntfy: состояние	https://ntfy.roovy.ru/v1/health
+Hermes: дашборд	https://hermes.roovy.ru/
+Банкротный дашборд	https://bankrot.roovy.ru/
+Панель хостинга	https://my.hosting-vds.com/
