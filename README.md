@@ -21,7 +21,34 @@ From the terminal or a keybind:
 ```bash
 omarchy-shell io.github.amiradelevich.links open       # show the list
 omarchy-shell io.github.amiradelevich.links openAll    # open every site
+omarchy-shell io.github.amiradelevich.links check      # check the server
 ```
+
+## Server check
+
+The panel also watches a VDS over SSH: **Check** prints uptime and load, memory,
+disk and any failed systemd units in one go, and **Reboot** asks once before it
+sends `systemctl reboot`.
+
+Access is by SSH key — no password is stored or typed. Add the machine's key
+once:
+
+```bash
+ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 8965 root@31.58.85.5
+```
+
+Then describe the host in `~/.config/omarchy-links/server.conf`, outside this
+repository since it is not a secret but does not belong in a public list:
+
+```
+host=31.58.85.5
+port=8965
+user=root
+```
+
+Without that file the server section stays hidden. The command runs as
+arguments, not through a shell, so nothing in the panel is interpreted locally;
+the host, port and user are validated against strict patterns on load.
 
 ## The list
 

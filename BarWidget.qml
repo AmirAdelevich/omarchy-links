@@ -67,6 +67,92 @@ BarWidget {
 
   function close() { root.popupOpen = false }
 
+  // ---------- Сервер ----------
+  // Доступ — по SSH-ключу, пароля на диске нет. Хост, порт и логин лежат в
+  // ~/.config/omarchy-links/server.conf (600): репозиторий публичный.
+  readonly property string serverFile: home + "/.config/omarchy-links/server.conf"
+  property string serverHost: ""
+  property string serverPort: "22"
+  property string serverUser: "root"
+  property string serverOutput: ""
+  property bool serverBusy: false
+  property bool rebootArmed: false
+
+  function parseServer(text) {
+    var map = {}
+    var lines = String(text || "").split("\n")
+    for (var i = 0; i < lines.length && i < 20; i++) {
+      var line = lines[i].trim()
+      if (line === "" || line.charAt(0) === "#") continue
+      var eq = line.indexOf("=")
+      if (eq <= 0) continue
+      map[line.slice(0, eq).trim().toLowerCase()] = line.slice(eq + 1).trim()
+    }
+    // Только то, что безопасно подставить в аргументы ssh.
+    if (/^[A-Za-z0-9.:-]+$/.test(map.host || "")) root.serverHost = map.host
+    if (/^[0-9]{1,5}$/.test(map.port || "")) root.serverPort = map.port
+    if (/^[a-z_][a-z0-9_-]*$/.test(map.user || "")) root.serverUser = map.user
+  }
+
+  readonly property var sshBase: ["-p", serverPort, "-o", "BatchMode=yes",
+    "-o", "ConnectTimeout=8", "-o", "StrictHostKeyChecking=accept-new",
+    serverUser + "@" + serverHost]
+
+  function checkServer() {
+    if (root.serverHost === "" || serverCheck.running) return
+    root.serverBusy = true
+    root.serverOutput = ""
+    root.rebootArmed = false
+    serverCheck.running = true
+  }
+
+  function rebootServer() {
+    if (root.serverHost === "" || serverReboot.running) return
+    if (!root.rebootArmed) { root.rebootArmed = true; return }
+    root.rebootArmed = false
+    root.serverBusy = true
+    root.serverOutput = strings.t("server.rebooting")
+    serverReboot.running = true
+  }
+
+  Process {
+    id: serverConfig
+    command: ["cat", root.serverFile]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.parseServer(text)
+    }
+  }
+
+  Process {
+    id: serverCheck
+    command: ["ssh"].concat(root.sshBase).concat([
+      "uptime; free -m | sed -n '2p'; df -h / | tail -1; systemctl --failed --no-legend | head -3"])
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.serverOutput = text.trim()
+    }
+    stderr: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: if (text.trim() !== "") root.serverOutput = text.trim()
+    }
+    onExited: function (code) {
+      root.serverBusy = false
+      if (code !== 0 && root.serverOutput.indexOf("reboot") < 0 && root.serverOutput === "")
+        root.serverOutput = strings.t("server.failed")
+    }
+  }
+
+  Process {
+    id: serverReboot
+    command: ["ssh"].concat(root.sshBase).concat(["systemctl reboot"])
+    onExited: function () {
+      root.serverBusy = false
+      root.serverOutput = strings.t("server.rebootSent")
+    }
+  }
+
+
   // The bar icon is not the only way in: the add-on opens the list over IPC
   // right after installing, and a keybind can do the same.
   ShellIpc {
@@ -82,7 +168,13 @@ BarWidget {
       root.popupOpen = !root.popupOpen
     }
     function openAll(): void { root.openAll() }
+    function check(): void {
+      root.popupOpen = true
+      root.checkServer()
+    }
   }
+
+  Component.onCompleted: serverConfig.running = true
 
   Process {
     id: userLinks
@@ -198,6 +290,63 @@ BarWidget {
         onClicked: {
           root.openAll()
           root.close()
+        }
+      }
+
+      // ---------- Сервер: быстрая проверка ----------
+      Column {
+        width: column.width
+        spacing: Style.space(4)
+        visible: root.serverHost !== ""
+
+        Rectangle {
+          width: parent.width
+          height: 1
+          color: Commons.Color.popups.text
+          opacity: 0.15
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          text: strings.t("server.title").arg(root.serverUser + "@" + root.serverHost)
+          color: Commons.Color.popups.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
+          opacity: 0.7
+        }
+
+        Row {
+          width: parent.width
+          spacing: Style.space(6)
+
+          Button {
+            text: root.serverBusy ? strings.t("server.checking") : strings.t("server.check")
+            enabled: !root.serverBusy
+            foreground: Commons.Color.popups.text
+            fontFamily: Style.font.family
+            onClicked: root.checkServer()
+          }
+
+          Button {
+            text: root.rebootArmed ? strings.t("server.rebootConfirm") : strings.t("server.reboot")
+            enabled: !root.serverBusy
+            active: root.rebootArmed
+            foreground: Commons.Color.popups.text
+            fontFamily: Style.font.family
+            onClicked: root.rebootServer()
+          }
+        }
+
+        Text {
+          textFormat: Text.PlainText
+          visible: root.serverOutput !== ""
+          width: parent.width
+          wrapMode: Text.WordWrap
+          text: root.serverOutput
+          color: Commons.Color.popups.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
+          opacity: 0.85
         }
       }
 

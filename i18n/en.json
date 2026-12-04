@@ -3,5 +3,13 @@
   "title": "Sites",
   "empty": "No sites yet",
   "openAll": "Open all",
-  "hint": "Edit the list in %1"
+  "hint": "Edit the list in %1",
+  "server.title": "Server %1",
+  "server.check": "Check",
+  "server.checking": "Checking…",
+  "server.reboot": "Reboot",
+  "server.rebootConfirm": "Reboot for real?",
+  "server.rebooting": "Rebooting…",
+  "server.rebootSent": "Reboot sent. The server is back in a minute.",
+  "server.failed": "The server did not answer: check the key and the network."
 }

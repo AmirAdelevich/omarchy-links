@@ -3,10 +3,7 @@
 # the widget reads the copy first and falls back to this one.
 # Адреса с ключами (админ-панели) здесь не держим: репозиторий публичный,
 # такие ссылки живут только в ~/.config/omarchy-links/links.tsv.
-Маркетплейс плагинов Omarchy	https://plugins.omarchy.org/
-hyprmoncfg: профили мониторов	https://plugins.omarchy.org/plugin.html?id=crmne.hyprmoncfg
-Plugin Manager	https://plugins.omarchy.org/plugin.html?id=io.github.juancasanueva.plugin-manager
-Omarchy	https://omarchy.org/
+
 Сервисы roovy	https://proxy.roovy.ru/
 ntfy: уведомления	https://ntfy.roovy.ru/
 ntfy: состояние	https://ntfy.roovy.ru/v1/health
