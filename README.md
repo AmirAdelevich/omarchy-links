@@ -65,9 +65,16 @@ $EDITOR ~/.config/omarchy-links/links.tsv
 One site per line, name and URL separated by a tab, `#` starts a comment:
 
 ```
-Маркетплейс плагинов Omarchy	https://plugins.omarchy.org/
 Proxy Roovy	https://proxy.roovy.ru/
+Ozon	https://www.ozon.ru/
+Яндекс Почта	https://mail.yandex.ru/
 ```
+
+The shipped list opens the server pages of this machine (`proxy.roovy.ru`,
+`ntfy`, Hermes, the bankruptcy dashboard) and the everyday sites: Ozon,
+Wildberries, Yandex Market, Avito, Gosuslugi, Rosreestr and both mailboxes.
+Links that carry a key or a password — the Hiddify admin panel for instance —
+belong only in the local copy, because this repository is public.
 
 Only plain `https://` URLs without quotes, spaces or shell punctuation are
 accepted: the URL is passed to a shell command, so anything else is skipped at
